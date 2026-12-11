@@ -1,9 +1,21 @@
  
+from .models import Category, Cart, CartItem
+
+
+def menu_links(request):
+    """Make product categories available to navigation templates."""
+    return {
+        'categories': Category.objects.all()
+    }
+
+
 def counter(request):
-    cart_count = 0
+    """Display cart item count without creating a new session."""
 
     if 'admin' in request.path:
         return {}
+
+    cart_count = 0
 
     try:
         if request.user.is_authenticated:
@@ -29,8 +41,9 @@ def counter(request):
             else:
                 cart_items = CartItem.objects.none()
 
-        for cart_item in cart_items:
-            cart_count += cart_item.quantity
+        cart_count = sum(
+            item.quantity for item in cart_items
+        )
 
     except Exception:
         cart_count = 0
